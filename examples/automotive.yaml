@@ -1,0 +1,48 @@
+# Automotive example: a simplified ADAS compute thread set.
+# A camera frame pipeline, a lidar pipeline, a fusion/control thread that
+# needs the shared sensor-bus mutex, plus logging and diagnostics.
+# Run:  schedlab analyze automotive.yaml
+#       schedlab simulate automotive.yaml --timeline automotive.html
+mutexes:
+  - name: sensor_bus
+    protocol: inherit
+threads:
+  - name: camera
+    priority: 120
+    policy: fifo
+    period_ms: 25
+    wcet_ms: 7
+    critical_sections:
+      - mutex: sensor_bus
+        hold_ms: 2
+        offset_ms: 4
+  - name: lidar
+    priority: 110
+    policy: fifo
+    period_ms: 100
+    wcet_ms: 18
+    critical_sections:
+      - mutex: sensor_bus
+        hold_ms: 3
+        offset_ms: 10
+  - name: fusion
+    priority: 200
+    policy: fifo
+    period_ms: 25
+    wcet_ms: 5
+    deadline_ms: 25
+    critical_sections:
+      - mutex: sensor_bus
+        hold_ms: 1.5
+        offset_ms: 2
+  - name: logger
+    priority: 20
+    policy: fifo
+    period_ms: 200
+    wcet_ms: 15
+  - name: diagnostics
+    priority: 30
+    policy: rr
+    timeslice_ms: 5
+    period_ms: 500
+    wcet_ms: 40

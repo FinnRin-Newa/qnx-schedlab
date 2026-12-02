@@ -1,0 +1,33 @@
+# schedprobe.build — mkifs buildfile for a QNX 8.0 QEMU x86_64 image.
+#
+# Build the image (after sourcing the SDP environment):
+#   source ~/qnx800/qnxsdp-env.sh
+#   mkifs -r $QNX_TARGET schedprobe.build schedprobe.ifs
+# Or use run-qemu.sh, which builds the image with mkqnximage and boots it.
+#
+# The bootstrap section brings up the kernel; the script section starts the
+# services the probe needs (slogger2, pipe, networking for SSH) and then
+# runs the probe as root.
+[virtual=x86_64,elf] .bootstrap = {
+    startup-x86_64
+    PATH=/proc/boot procnto-smp-instr
+}
+
+[+script] .script = {
+    procmgr_symlink ../../proc/boot/libc.so.6 /usr/lib/ldqnx-64.so.2
+    slogger2 &
+    pipe &
+    io-pkt-v6-hc -d e1000 &
+    waitfor /dev/socket
+    ifconfig wm0 10.0.2.15
+    devc-pty &
+    sshd &
+    display_msg schedprobe image ready
+    [+session] ksh &
+}
+
+# Files in /proc/boot (the initial RAM filesystem).
+[type=link] /proc/boot/libc.so.6=/usr/lib/ldqnx-64.so.2
+libc.so.6
+libm.so.3
+[perms=0755] /proc/boot/schedprobe = schedprobe

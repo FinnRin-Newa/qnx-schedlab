@@ -1,0 +1,6 @@
+thread,job,release_ms,response_ms
+logger,1,0,34.200
+telemetry,1,0,8.100
+control,1,12,6.400
+control,2,37,31.500
+control,3,62,6.200

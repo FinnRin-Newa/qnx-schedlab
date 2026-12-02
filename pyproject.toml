@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qnx-schedlab"
+version = "0.1.0"
+description = "Offline scheduling lab for QNX 8.0 real-time thread sets: response-time analysis, scheduler simulation, and a QNX-native probe"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Finn Rin" }]
+requires-python = ">=3.9"
+
+[project.scripts]
+schedlab = "schedlab.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+schedlab = ["templates/*"]

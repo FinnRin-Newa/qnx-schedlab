@@ -1,0 +1,18 @@
+# Sporadic scheduling example: a video encoder that must never starve the
+# control loop. With SCHED_SPORADIC its budget (10 ms per 50 ms) caps how
+# much CPU it can take, so the lower-priority control thread still runs.
+# Run:  schedlab analyze sporadic.yaml
+#       schedlab simulate sporadic.yaml --timeline sporadic.html
+threads:
+  - name: control
+    priority: 80
+    policy: fifo
+    period_ms: 20
+    wcet_ms: 4
+  - name: encoder
+    priority: 200
+    policy: sporadic
+    period_ms: 50
+    wcet_ms: 10
+    budget_ms: 10
+    replenish_ms: 50

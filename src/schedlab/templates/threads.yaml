@@ -1,0 +1,31 @@
+# Thread set measured by schedprobe.c (and simulated by schedlab).
+# The classic priority inversion: logger (low) holds bus_lock while
+# control (high) waits for it and telemetry (medium) runs instead.
+mutexes:
+  - name: bus_lock
+    protocol: inherit
+threads:
+  - name: logger
+    priority: 10
+    policy: fifo
+    period_ms: 100
+    wcet_ms: 30
+    critical_sections:
+      - mutex: bus_lock
+        hold_ms: 15
+        offset_ms: 5
+  - name: telemetry
+    priority: 50
+    policy: fifo
+    period_ms: 20
+    wcet_ms: 8
+  - name: control
+    priority: 90
+    policy: fifo
+    period_ms: 25
+    wcet_ms: 6
+    release_offset_ms: 12
+    critical_sections:
+      - mutex: bus_lock
+        hold_ms: 2
+        offset_ms: 1
